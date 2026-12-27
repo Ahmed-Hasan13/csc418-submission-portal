@@ -85,7 +85,7 @@ pipeline {
                         docker compose logs --tail 50 portal
                         exit 1
                     fi
-                    // Real HTTP request over the Compose network (works wherever Jenkins runs).
+# Real HTTP request over the Compose network (works wherever Jenkins runs).
                     docker run --rm --network csc418-portal_default "$IMAGE:$IMAGE_TAG" python -c \
                         "import urllib.request as u; r = u.urlopen('http://portal:5000/health', timeout=5); print('HTTP', r.status, r.read().decode())"
                 '''
