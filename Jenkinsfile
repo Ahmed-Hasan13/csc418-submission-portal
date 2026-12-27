@@ -1,10 +1,11 @@
+
 pipeline {
     agent any
 
-    triggers { githubPush() }            // start on every GitHub push (webhook)
+    triggers { githubPush() }
 
     options {
-        disableConcurrentBuilds()        // two builds must never deploy at once
+        disableConcurrentBuilds()
         timestamps()
         timeout(time: 15, unit: 'MINUTES')
     }
@@ -14,7 +15,7 @@ pipeline {
         DOCKER_TEST    = "portal-test-docker-${env.BUILD_NUMBER}"
         COMPOSE_TEST   = "portal-test-compose-${env.BUILD_NUMBER}"
         // Bonus: set to '<dockerhub-user>/csc418-portal' to enable the push.
-        DOCKERHUB_REPO = ''
+        DOCKERHUB_REPO = 'ahmed987456/csc418-portal'
     }
 
     stages {
@@ -84,7 +85,7 @@ pipeline {
                         docker compose logs --tail 50 portal
                         exit 1
                     fi
-                    # Real HTTP request over the Compose network (works wherever Jenkins runs).
+                    // Real HTTP request over the Compose network (works wherever Jenkins runs).
                     docker run --rm --network csc418-portal_default "$IMAGE:$IMAGE_TAG" python -c \
                         "import urllib.request as u; r = u.urlopen('http://portal:5000/health', timeout=5); print('HTTP', r.status, r.read().decode())"
                 '''
@@ -98,6 +99,7 @@ pipeline {
             // Safety net: temporary test containers are removed even if a build is aborted.
             sh 'docker rm -f "$DOCKER_TEST" "$COMPOSE_TEST" >/dev/null 2>&1 || true'
         }
+
         // Bonus: push only after the WHOLE build has passed.
         success {
             script {
